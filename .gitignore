@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+.pnp/
+.pnp.cjs
+
+# Next.js
+.next/
+frontend/.next/
+out/
+build/
+
+# macOS
+.DS_Store

@@ -124,7 +124,13 @@ function TerrainView() {
     };
   }, []);
 
-  return <div className="terrain-canvas" ref={hostRef} aria-label="Mô phỏng mảnh đất 3D rộng 10 km mỗi cạnh" />;
+  return (
+    <div
+      className="terrain-canvas"
+      ref={hostRef}
+      aria-label="Mô phỏng mảnh đất 3D rộng 10 km mỗi cạnh"
+    />
+  );
 }
 
 function Compass() {
@@ -150,30 +156,56 @@ export default function Home() {
     <main className="simulation-shell">
       <header className="topbar">
         <a className="brand" href="#home" aria-label="Terra Studio trang chủ">
-          <span className="brand-mark"><span /><span /><span /></span>
-          <span className="brand-name">terra<span>studio</span></span>
+          <span className="brand-mark">
+            <span />
+            <span />
+            <span />
+          </span>
+          <span className="brand-name">
+            terra<span>studio</span>
+          </span>
         </a>
         <div className="project-switcher">
           <span className="project-kicker">DỰ ÁN HIỆN TẠI</span>
-          <span className="project-name">Thành phố mới <span className="chevron">⌄</span></span>
+          <span className="project-name">
+            Thành phố mới <span className="chevron">⌄</span>
+          </span>
         </div>
         <div className="topbar-actions">
-          <span className="save-status"><span className="status-dot" /> Đã lưu</span>
-          <button className="avatar" aria-label="Tài khoản Minh">M</button>
+          <span className="save-status">
+            <span className="status-dot" /> Đã lưu
+          </span>
+          <button className="avatar" aria-label="Tài khoản Minh">
+            M
+          </button>
         </div>
       </header>
 
       <section className="workspace">
         <aside className="tool-rail" aria-label="Công cụ">
-          <button className="rail-button active" aria-label="Chọn" title="Chọn"><span className="cursor-icon">↖</span></button>
-          <button className="rail-button" aria-label="Địa hình" title="Địa hình"><span>⌁</span></button>
-          <button className="rail-button" aria-label="Đường sá" title="Đường sá"><span>⌇</span></button>
-          <button className="rail-button" aria-label="Công trình" title="Công trình"><span>▧</span></button>
+          <button className="rail-button active" aria-label="Chọn" title="Chọn">
+            <span className="cursor-icon">↖</span>
+          </button>
+          <button className="rail-button" aria-label="Địa hình" title="Địa hình">
+            <span>⌁</span>
+          </button>
+          <button className="rail-button" aria-label="Đường sá" title="Đường sá">
+            <span>⌇</span>
+          </button>
+          <button className="rail-button" aria-label="Công trình" title="Công trình">
+            <span>▧</span>
+          </button>
           <div className="rail-divider" />
-          <button className="rail-button" aria-label="Lớp bản đồ" title="Lớp bản đồ"><span>◫</span></button>
-          <button className="rail-button" aria-label="Cài đặt" title="Cài đặt"><span>⚙</span></button>
+          <button className="rail-button" aria-label="Lớp bản đồ" title="Lớp bản đồ">
+            <span>◫</span>
+          </button>
+          <button className="rail-button" aria-label="Cài đặt" title="Cài đặt">
+            <span>⚙</span>
+          </button>
           <div className="rail-spacer" />
-          <button className="rail-button help-button" aria-label="Trợ giúp" title="Trợ giúp">?</button>
+          <button className="rail-button help-button" aria-label="Trợ giúp" title="Trợ giúp">
+            ?
+          </button>
         </aside>
 
         <div className="viewport-wrap">
@@ -181,13 +213,26 @@ export default function Home() {
           <div className="view-controls">
             <Compass />
             <div className="zoom-control">
-              <button aria-label="Thu nhỏ" onClick={() => window.dispatchEvent(new Event("terra-zoom-out"))}>−</button>
+              <button
+                aria-label="Thu nhỏ"
+                onClick={() => window.dispatchEvent(new Event("terra-zoom-out"))}
+              >
+                −
+              </button>
               <span className="zoom-divider" />
-              <button aria-label="Phóng to" onClick={() => window.dispatchEvent(new Event("terra-zoom-in"))}>+</button>
+              <button
+                aria-label="Phóng to"
+                onClick={() => window.dispatchEvent(new Event("terra-zoom-in"))}
+              >
+                +
+              </button>
             </div>
           </div>
 
-          <div className="coordinates"><span className="coordinate-dot" /> 0°00′ N&nbsp;&nbsp; 0°00′ E <span className="coordinate-divider" /> ĐỘ CAO 0 M</div>
+          <div className="coordinates">
+            <span className="coordinate-dot" /> 0°00′ N&nbsp;&nbsp; 0°00′ E{" "}
+            <span className="coordinate-divider" /> ĐỘ CAO 0 M
+          </div>
 
           <div className="city-build-dock">
             {buildToolsOpen && (
@@ -195,8 +240,13 @@ export default function Home() {
                 {roadToolSelected && (
                   <Paper className="road-options-panel" elevation={0} aria-label="Tùy chọn đường">
                     <div className="road-options-heading">
-                      <span className="road-options-icon"><RoadGlyph /></span>
-                      <span><strong>Thiết lập đường</strong><small>Chọn kiểu đường muốn tạo</small></span>
+                      <span className="road-options-icon">
+                        <RoadGlyph />
+                      </span>
+                      <span>
+                        <strong>Thiết lập đường</strong>
+                        <small>Chọn kiểu đường muốn tạo</small>
+                      </span>
                     </div>
                     <ToggleButtonGroup
                       className="road-mode-group"
@@ -209,13 +259,33 @@ export default function Home() {
                       }}
                       aria-label="Kiểu lưu thông"
                     >
-                      <ToggleButton value="two-way" aria-label="Đường hai chiều"><span className="road-mode-icon"><RoadGlyph /></span><span>2 chiều</span></ToggleButton>
-                      <ToggleButton value="one-way" aria-label="Đường một chiều"><span className="road-mode-icon one-way"><RoadGlyph /></span><span>1 chiều</span></ToggleButton>
-                      <ToggleButton value="roundabout" aria-label="Vòng xoay"><span className="road-mode-icon roundabout"><RoundaboutGlyph /></span><span>Vòng xoay</span></ToggleButton>
+                      <ToggleButton value="two-way" aria-label="Đường hai chiều">
+                        <span className="road-mode-icon">
+                          <RoadGlyph />
+                        </span>
+                        <span>2 chiều</span>
+                      </ToggleButton>
+                      <ToggleButton value="one-way" aria-label="Đường một chiều">
+                        <span className="road-mode-icon one-way">
+                          <RoadGlyph />
+                        </span>
+                        <span>1 chiều</span>
+                      </ToggleButton>
+                      <ToggleButton value="roundabout" aria-label="Vòng xoay">
+                        <span className="road-mode-icon roundabout">
+                          <RoundaboutGlyph />
+                        </span>
+                        <span>Vòng xoay</span>
+                      </ToggleButton>
                     </ToggleButtonGroup>
                     {roadDirection !== "roundabout" ? (
                       <div className="lane-picker">
-                        <div className="lane-picker-label"><span>SỐ LÀN</span><strong>{laneCount} {roadDirection === "two-way" ? "làn / chiều" : "làn"}</strong></div>
+                        <div className="lane-picker-label">
+                          <span>SỐ LÀN</span>
+                          <strong>
+                            {laneCount} {roadDirection === "two-way" ? "làn / chiều" : "làn"}
+                          </strong>
+                        </div>
                         <ToggleButtonGroup
                           className="lane-count-group"
                           exclusive
@@ -224,15 +294,25 @@ export default function Home() {
                           onChange={(_, value: number | null) => value && setLaneCount(value)}
                           aria-label="Số làn đường"
                         >
-                          {[1, 2, 3, 4].map((count) => <ToggleButton value={count} key={count} aria-label={`${count} làn`}>{count}</ToggleButton>)}
+                          {[1, 2, 3, 4].map((count) => (
+                            <ToggleButton value={count} key={count} aria-label={`${count} làn`}>
+                              {count}
+                            </ToggleButton>
+                          ))}
                         </ToggleButtonGroup>
                       </div>
                     ) : (
-                      <div className="roundabout-note"><span className="roundabout-note-dot" /> Vòng xoay tiêu chuẩn</div>
+                      <div className="roundabout-note">
+                        <span className="roundabout-note-dot" /> Vòng xoay tiêu chuẩn
+                      </div>
                     )}
                   </Paper>
                 )}
-                <Paper className="build-toolbar" elevation={0} aria-label="Thanh công cụ xây thành phố">
+                <Paper
+                  className="build-toolbar"
+                  elevation={0}
+                  aria-label="Thanh công cụ xây thành phố"
+                >
                   <span className="build-toolbar-label">XÂY DỰNG</span>
                   <span className="build-toolbar-divider" />
                   <Tooltip title="Đường" placement="top">
@@ -241,8 +321,13 @@ export default function Home() {
                       onClick={() => setRoadToolSelected((selected) => !selected)}
                       aria-pressed={roadToolSelected}
                     >
-                      <span className="build-tool-icon"><RoadGlyph /></span>
-                      <span className="build-tool-copy"><strong>Đường</strong><small>Đường phố</small></span>
+                      <span className="build-tool-icon">
+                        <RoadGlyph />
+                      </span>
+                      <span className="build-tool-copy">
+                        <strong>Đường</strong>
+                        <small>Đường phố</small>
+                      </span>
                       <span className="tool-shortcut">R</span>
                     </Button>
                   </Tooltip>
@@ -250,7 +335,10 @@ export default function Home() {
                 </Paper>
               </div>
             )}
-            <Tooltip title={buildToolsOpen ? "Đóng công cụ xây dựng" : "Mở công cụ xây dựng"} placement="top">
+            <Tooltip
+              title={buildToolsOpen ? "Đóng công cụ xây dựng" : "Mở công cụ xây dựng"}
+              placement="top"
+            >
               <IconButton
                 className={`build-dock-toggle${buildToolsOpen ? " open" : ""}`}
                 onClick={() => setBuildToolsOpen((open) => !open)}
@@ -263,19 +351,39 @@ export default function Home() {
               </IconButton>
             </Tooltip>
           </div>
-
-        </div>   
+        </div>
       </section>
 
-      <footer className="bottom-bar"><span><i className="bottom-status" /> MÔ PHỎNG SẴN SÀNG</span><span className="bottom-center">Kéo để xoay <b>·</b> Cuộn để thu phóng <b>·</b> Nhấn chuột phải để di chuyển</span><span className="bottom-right">TỈ LỆ <strong>1 : 25.000</strong><span className="bottom-divider" /> v1.0.0</span></footer>
+      <footer className="bottom-bar">
+        <span>
+          <i className="bottom-status" /> MÔ PHỎNG SẴN SÀNG
+        </span>
+        <span className="bottom-center">
+          Kéo để xoay <b>·</b> Cuộn để thu phóng <b>·</b> Nhấn chuột phải để di chuyển
+        </span>
+        <span className="bottom-right">
+          TỈ LỆ <strong>1 : 25.000</strong>
+          <span className="bottom-divider" /> v1.0.0
+        </span>
+      </footer>
     </main>
   );
 }
 
 function RoadGlyph() {
-  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.1 3.5 5 20.5M15.9 3.5 19 20.5M12 5v3m0 4v3m0 4v.5" /><path d="M8.1 3.5h7.8" /></svg>;
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M8.1 3.5 5 20.5M15.9 3.5 19 20.5M12 5v3m0 4v3m0 4v.5" />
+      <path d="M8.1 3.5h7.8" />
+    </svg>
+  );
 }
 
 function RoundaboutGlyph() {
-  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.1 8.1a6.6 6.6 0 0 1 10.8 1.1M17.3 7.1l.8 2.4-2.5.2M16.9 15.9a6.6 6.6 0 0 1-10.8-1.1M6.7 16.9l-.8-2.4 2.5-.2" /><circle cx="12" cy="12" r="2.3" /></svg>;
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M7.1 8.1a6.6 6.6 0 0 1 10.8 1.1M17.3 7.1l.8 2.4-2.5.2M16.9 15.9a6.6 6.6 0 0 1-10.8-1.1M6.7 16.9l-.8-2.4 2.5-.2" />
+      <circle cx="12" cy="12" r="2.3" />
+    </svg>
+  );
 }

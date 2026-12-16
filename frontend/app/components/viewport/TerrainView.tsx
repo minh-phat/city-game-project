@@ -1,13 +1,31 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoadBuilder } from "../city-builder/roads/RoadBuilder";
+import type { RoadSettings } from "../city-builder/roads/roadTypes";
 
 const LAND_SIZE = 10_000;
 
-export default function TerrainView() {
+export default function TerrainView({
+  roadToolActive,
+  roadSettings,
+}: {
+  roadToolActive: boolean;
+  roadSettings: RoadSettings;
+}) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const roadBuilderRef = useRef<RoadBuilder | null>(null);
+  const [roadStartPending, setRoadStartPending] = useState(false);
+
+  useEffect(() => {
+    roadBuilderRef.current?.setActive(roadToolActive);
+  }, [roadToolActive]);
+
+  useEffect(() => {
+    roadBuilderRef.current?.setSettings(roadSettings);
+  }, [roadSettings]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -47,6 +65,17 @@ export default function TerrainView() {
     land.receiveShadow = true;
     scene.add(land);
 
+    const roadBuilder = new RoadBuilder({
+      canvas: renderer.domElement,
+      camera,
+      scene,
+      landSize: LAND_SIZE,
+      settings: roadSettings,
+      active: roadToolActive,
+      onPendingChange: setRoadStartPending,
+    });
+    roadBuilderRef.current = roadBuilder;
+
     const grid = new THREE.GridHelper(LAND_SIZE, 10, "#e8f0d6", "#bdcba9");
     grid.position.y = 5;
     const gridMaterials = Array.isArray(grid.material) ? grid.material : [grid.material];
@@ -68,7 +97,7 @@ export default function TerrainView() {
     controls.target.set(0, 0, 0);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.minDistance = 3500;
+    controls.minDistance = 50;
     controls.maxDistance = 25000;
     controls.maxPolarAngle = Math.PI * 0.48;
     controls.update();
@@ -106,6 +135,8 @@ export default function TerrainView() {
       observer.disconnect();
       window.removeEventListener("terra-zoom-in", zoomIn);
       window.removeEventListener("terra-zoom-out", zoomOut);
+      roadBuilder.dispose();
+      roadBuilderRef.current = null;
       controls.dispose();
       land.geometry.dispose();
       (land.material as THREE.Material).dispose();
@@ -120,9 +151,18 @@ export default function TerrainView() {
 
   return (
     <div
-      className="terrain-canvas"
+      className={`terrain-canvas${roadToolActive ? " road-tool-active" : ""}`}
       ref={hostRef}
       aria-label="Mô phỏng mảnh đất 3D rộng 10 km mỗi cạnh"
-    />
+    >
+      {roadToolActive && (
+        <div className="road-build-hint">
+          {roadStartPending
+            ? "Di chuột để xem trước · click để xây đường"
+            : "Click điểm đầu để bắt đầu xem trước"}{" "}
+          · 3,5 m / làn
+        </div>
+      )}
+    </div>
   );
 }

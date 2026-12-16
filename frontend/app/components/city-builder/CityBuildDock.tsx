@@ -7,10 +7,15 @@ import Paper from "@mui/material/Paper";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Tooltip from "@mui/material/Tooltip";
+import type { RoadDirection, RoadSettings } from "./roads/roadTypes";
 
-type RoadDirection = "two-way" | "one-way" | "roundabout";
-
-export default function CityBuildDock() {
+export default function CityBuildDock({
+  onRoadToolChange,
+  onRoadSettingsChange,
+}: {
+  onRoadToolChange: (active: boolean) => void;
+  onRoadSettingsChange: (settings: RoadSettings) => void;
+}) {
   const [buildToolsOpen, setBuildToolsOpen] = useState(false);
   const [roadToolSelected, setRoadToolSelected] = useState(false);
   const [roadDirection, setRoadDirection] = useState<RoadDirection>("two-way");
@@ -39,6 +44,7 @@ export default function CityBuildDock() {
                   if (!value) return;
                   setRoadDirection(value);
                   setLaneCount(1);
+                  onRoadSettingsChange({ direction: value, laneCount: 1 });
                 }}
                 aria-label="Kiểu lưu thông"
               >
@@ -74,7 +80,11 @@ export default function CityBuildDock() {
                     exclusive
                     size="small"
                     value={laneCount}
-                    onChange={(_, value: number | null) => value && setLaneCount(value)}
+                    onChange={(_, value: number | null) => {
+                      if (!value) return;
+                      setLaneCount(value);
+                      onRoadSettingsChange({ direction: roadDirection, laneCount: value });
+                    }}
                     aria-label="Số làn đường"
                   >
                     {[1, 2, 3, 4].map((count) => (
@@ -97,7 +107,11 @@ export default function CityBuildDock() {
             <Tooltip title="Đường" placement="top">
               <Button
                 className={`build-tool-button${roadToolSelected ? " selected" : ""}`}
-                onClick={() => setRoadToolSelected((selected) => !selected)}
+                onClick={() => {
+                  const active = !roadToolSelected;
+                  setRoadToolSelected(active);
+                  onRoadToolChange(active);
+                }}
                 aria-pressed={roadToolSelected}
               >
                 <span className="build-tool-icon">

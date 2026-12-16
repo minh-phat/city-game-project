@@ -222,6 +222,25 @@ button {
   width: 100%;
   height: 100%;
 }
+.terrain-canvas.road-tool-active canvas {
+  cursor: crosshair;
+}
+.road-build-hint {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 9px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 4px 16px rgba(38, 56, 43, 0.12);
+  color: #486b4e;
+  font-size: 11px;
+  font-weight: 600;
+  pointer-events: none;
+  white-space: nowrap;
+}
 .viewport-vignette {
   pointer-events: none;
   position: absolute;

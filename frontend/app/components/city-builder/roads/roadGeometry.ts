@@ -1,5 +1,9 @@
 import * as THREE from "three";
-import { ROAD_LANE_WIDTH_METERS, type RoadSettings } from "./roadTypes";
+import {
+  ROAD_LANE_WIDTH_METERS,
+  SIDEWALK_WIDTH_METERS,
+  type RoadSettings,
+} from "./roadTypes";
 
 const ROAD_SURFACE_HEIGHT = 6;
 const CENTER_LINE_HEIGHT = ROAD_SURFACE_HEIGHT + 0.5;
@@ -18,37 +22,71 @@ export function createRoadMeshes(start: THREE.Vector3, end: THREE.Vector3, setti
   const lanesPerDirection = settings.laneCount;
   const directionCount = settings.direction === "two-way" ? 2 : 1;
   const roadWidth = lanesPerDirection * directionCount * ROAD_LANE_WIDTH_METERS;
-  const corners = [
-    new THREE.Vector3(
-      start.x + (side.x * roadWidth) / 2,
-      ROAD_SURFACE_HEIGHT,
-      start.z + (side.y * roadWidth) / 2,
-    ),
-    new THREE.Vector3(
-      start.x - (side.x * roadWidth) / 2,
-      ROAD_SURFACE_HEIGHT,
-      start.z - (side.y * roadWidth) / 2,
-    ),
-    new THREE.Vector3(
-      end.x - (side.x * roadWidth) / 2,
-      ROAD_SURFACE_HEIGHT,
-      end.z - (side.y * roadWidth) / 2,
-    ),
-    new THREE.Vector3(
-      end.x + (side.x * roadWidth) / 2,
-      ROAD_SURFACE_HEIGHT,
-      end.z + (side.y * roadWidth) / 2,
-    ),
-  ];
-
   const road = new THREE.Mesh(
-    createQuadGeometry([corners[0], corners[1], corners[2], corners[0], corners[2], corners[3]]),
+    createCapsuleGeometry(start, end, roadWidth / 2),
     new THREE.MeshStandardMaterial({ color: "#343936", roughness: 0.96, side: THREE.DoubleSide }),
   );
   road.receiveShadow = true;
 
-  if (settings.direction !== "two-way") return [road];
-  return [road, createCenterLine(start, direction, side, length)];
+  const sidewalk = new THREE.Mesh(
+    createSidewalkGeometry(start, end, roadWidth / 2),
+    new THREE.MeshStandardMaterial({ color: "#b8b8ad", roughness: 1, side: THREE.DoubleSide }),
+  );
+  sidewalk.receiveShadow = true;
+
+  if (settings.direction !== "two-way") return [sidewalk, road];
+  return [sidewalk, road, createCenterLine(start, direction, side, length)];
+}
+
+/** Builds a rounded-end surface, using semicircles at both segment endpoints. */
+function createCapsuleGeometry(start: THREE.Vector3, end: THREE.Vector3, radius: number) {
+  const shape = createCapsuleShape(start, end, radius);
+  const geometry = new THREE.ShapeGeometry(shape, 12);
+  geometry.rotateX(Math.PI / 2);
+  geometry.translate(0, ROAD_SURFACE_HEIGHT, 0);
+  return geometry;
+}
+
+/** Builds a 1.5 m sidewalk border with the same rounded end profile as the road. */
+function createSidewalkGeometry(start: THREE.Vector3, end: THREE.Vector3, roadRadius: number) {
+  const shape = createCapsuleShape(start, end, roadRadius + SIDEWALK_WIDTH_METERS);
+  const inner = createCapsuleShape(start, end, roadRadius);
+  const hole = new THREE.Path();
+  const innerPoints = inner.getPoints(48).reverse();
+  hole.moveTo(innerPoints[0].x, innerPoints[0].y);
+  innerPoints.slice(1).forEach((point) => hole.lineTo(point.x, point.y));
+  hole.closePath();
+  shape.holes.push(hole);
+
+  const geometry = new THREE.ShapeGeometry(shape, 12);
+  geometry.rotateX(Math.PI / 2);
+  geometry.translate(0, ROAD_SURFACE_HEIGHT + 0.15, 0);
+  return geometry;
+}
+
+function createCapsuleShape(start: THREE.Vector3, end: THREE.Vector3, radius: number) {
+  const direction = new THREE.Vector2(end.x - start.x, end.z - start.z).normalize();
+  const angle = Math.atan2(direction.y, direction.x);
+  const shape = new THREE.Shape();
+  const steps = 24;
+  for (let index = 0; index <= steps; index += 1) {
+    const theta = angle - Math.PI / 2 + (index / steps) * Math.PI;
+    const point = new THREE.Vector2(
+      end.x + Math.cos(theta) * radius,
+      end.z + Math.sin(theta) * radius,
+    );
+    if (index === 0) shape.moveTo(point.x, point.y);
+    else shape.lineTo(point.x, point.y);
+  }
+  for (let index = 0; index <= steps; index += 1) {
+    const theta = angle + Math.PI / 2 + (index / steps) * Math.PI;
+    shape.lineTo(
+      start.x + Math.cos(theta) * radius,
+      start.z + Math.sin(theta) * radius,
+    );
+  }
+  shape.closePath();
+  return shape;
 }
 
 function createCenterLine(
@@ -109,9 +147,3 @@ function createCenterLine(
   );
 }
 
-function createQuadGeometry(points: THREE.Vector3[]) {
-  const geometry = new THREE.BufferGeometry();
-  geometry.setFromPoints(points);
-  geometry.computeVertexNormals();
-  return geometry;
-}

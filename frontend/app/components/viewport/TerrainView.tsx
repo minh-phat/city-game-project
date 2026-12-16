@@ -160,7 +160,6 @@ export default function TerrainView({
           {roadStartPending
             ? "Di chuột để xem trước · click để xây đường"
             : "Click điểm đầu để bắt đầu xem trước"}{" "}
-          · 3,5 m / làn
         </div>
       )}
     </div>
